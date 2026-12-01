@@ -116,10 +116,10 @@
       var mobileName = player.mobile_data && player.mobile_data.name || "";
       var shot = num(game.selectedShot, num(player.selected_shot, 0));
       var mobileConfig = MOBILE_SHOT_CONFIGS[mobile];
-      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];
+      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];\n      var hasProjectileConfig = projectileConfigs.length > 0;
       var weatherObjects = (game.weathers && game.weathers.length ? game.weathers :
         (game.dragon2d && game.dragon2d.weathers) || []);
-      var weatherNames = { 3: "Force", 4: "Lightning", 5: "Black", 6: "Random", 7: "Mirror", 8: "Tornado" };
+      var weatherNames = { 0: "Thor", 1: "Wind change", 2: "No items", 3: "Force", 4: "Lightning", 5: "Black", 6: "Random", 7: "Mirror", 8: "Tornado", 9: "None", 10: "Moon", 11: "Land" };
       var weatherSummary = weatherObjects.map(function (w) {
         var id = typeof w.weather_type === "number" ? w.weather_type : w.type;
         return (weatherNames[id] || ("Weather " + id)) + (typeof w.x === "number" ? " @" + Math.round(w.x) : "");
@@ -142,7 +142,7 @@
         game: game, player: player, mobile: mobile, mobileName: mobileName || ("Móvil " + mobile),
         shot: shot, shotName: ["S1", "S2", "SS"][shot] || "S1",
         angle: angle, playerAngle: player.ang, origin: origin,
-        projectileConfigs: projectileConfigs, weatherSummary: weatherSummary, hasWeather: weatherObjects.length > 0,
+        projectileConfigs: projectileConfigs, hasProjectileConfig: hasProjectileConfig, weatherSummary: weatherSummary, hasWeather: weatherObjects.length > 0,
         windPower: state.windPower, windAngle: state.windAngle,
         isMyTurn: game.turn === game.my_player_number
       };
@@ -151,7 +151,7 @@
     function makeTrajectory(live, rawPower) {
       var power = parseInt((rawPower * 234) / 100, 10);
       var angle = live.angle * Math.PI / 180;
-      var configs = live.projectileConfigs.length ? live.projectileConfigs : [{ w: 398, f: 0, t: 0 }];
+      var configs = live.projectileConfigs;\n      if (!configs.length) return { projectiles: [], unsupported: ["mobileConfigUnavailable"], count: 0 };
       var ground = live.game.ground || (live.game.dragon2d && live.game.dragon2d.ground);
       var projectiles = [];
       var unsupported = {};
@@ -326,7 +326,7 @@
         "Proyectiles: " + trajectory.count + " · Peso: " + primaryTrajectory.weight +
         " · Fricción: " + primaryTrajectory.friction +
         (primaryTrajectory.hit ? " · Impacto estimado: " + Math.round(primaryTrajectory.hit.x) + ", " + Math.round(primaryTrajectory.hit.y) :
-          " · Sin colisión de terreno detectada") : "No hay configuración de disparo para este móvil.";
+          " · Sin colisión de terreno detectada") : "No hay configuración de disparo disponible para este móvil.";
       if (trajectory.unsupported.length) info += " · Efectos pendientes: " + trajectory.unsupported.join(", ");
       if (live.hasWeather) info += " · Clima activo no aplicado a la trayectoria";
       el("physicsLabInfo").textContent = info;
