@@ -214,6 +214,8 @@
       }
       var angleInput = el("plAngle");
       var powerInput = el("plPower");
+      angleInput.min = num(live.player.minang, 0);
+      angleInput.max = num(live.player.maxang, 180);
       var angleValue = Number(angleInput.value);
       var powerValue = Number(powerInput.value);
 
@@ -278,17 +280,25 @@
 
     function open() {
       state.open = true;
+      state.active = true;
       overlay.classList.add("open");
-      if (state.canvas) state.canvas.style.display = state.visible ? "block" : "none";
       requestAnimationFrame(render);
     }
     function close() {
       state.open = false;
       overlay.classList.remove("open");
-      if (state.canvas) state.canvas.style.display = "none";
+      if (state.canvas) state.canvas.style.display = state.active && state.visible ? "block" : "none";
+    }
+    function disable() {
+      state.active = false;
+      close();
+      if (state.canvas && state.ctx) {
+        state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+        state.canvas.style.display = "none";
+      }
     }
 
-    toggle.addEventListener("click", open);
+    toggle.addEventListener("click", function () { if (state.active) disable(); else open(); });
     el("physicsLabClose").addEventListener("click", close);
     overlay.addEventListener("click", function (event) { if (event.target === overlay) close(); });
     el("plAngle").addEventListener("input", function () {
@@ -314,7 +324,7 @@
     el("plDisable").addEventListener("click", disable);
     el("plVisible").addEventListener("change", function () {
       state.visible = this.checked;
-      if (state.canvas) state.canvas.style.display = state.open && state.visible ? "block" : "none";
+      if (state.canvas) state.canvas.style.display = state.active && state.visible ? "block" : "none";
     });
     document.addEventListener("keydown", function (event) { if (event.key === "Escape") close(); });
   }
