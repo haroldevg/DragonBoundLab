@@ -76,7 +76,7 @@
     function el(id) { return document.getElementById(id); }
     function num(v, fallback) { return typeof v === "number" && isFinite(v) ? v : fallback; }
     function currentGame() {
-      try { return window.DN && window.DN.game ? window.DN.game : null; }
+      try { return window.__dragonboundPhysicsGame || (window.DN && window.DN.game) || null; }
       catch (_) { return null; }
     }
 
@@ -112,6 +112,7 @@
 
       if (typeof game.wind_power === "number") state.windPower = game.wind_power;
       if (typeof game.wind_angle === "number") state.windAngle = game.wind_angle;
+      if (Array.isArray(window.__dragonboundPhysicsWind)) {\n        state.windPower = num(window.__dragonboundPhysicsWind[0], state.windPower);\n        state.windAngle = num(window.__dragonboundPhysicsWind[1], state.windAngle);\n      }\n      if (Array.isArray(game.next_wind)) {\n        state.windPower = num(game.next_wind[0], state.windPower);\n        state.windAngle = num(game.next_wind[1], state.windAngle);\n      }
 
       var mobile = num(player.mobile, -1);
       var shot = num(game.selectedShot, 0);
@@ -299,7 +300,7 @@
       var live = readLiveState();
       if (!live) return;
       el("plAngle").value = live.playerAngle;
-      if (typeof live.player.ChangeAngleTo === "function") live.player.ChangeAngleTo(live.playerAngle, true);
+      /* Reset affects only the practice slider. */
     });
     el("plRefresh").addEventListener("click", function () {
       state.game = null;
