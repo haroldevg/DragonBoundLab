@@ -116,7 +116,14 @@
       var mobileName = player.mobile_data && player.mobile_data.name || "";
       var shot = num(game.selectedShot, num(player.selected_shot, 0));
       var mobileConfig = MOBILE_SHOT_CONFIGS[mobile];
-      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];\n      var weatherObjects = (game.weathers && game.weathers.length ? game.weathers :\n        (game.dragon2d && game.dragon2d.weathers) || []);\n      var weatherNames = { 3: "Force", 4: "Lightning", 5: "Black", 6: "Random", 7: "Mirror", 8: "Tornado" };\n      var weatherSummary = weatherObjects.map(function (w) {\n        var id = typeof w.weather_type === "number" ? w.weather_type : w.type;\n        return (weatherNames[id] || ("Weather " + id)) + (typeof w.x === "number" ? " @" + Math.round(w.x) : "");\n      }).join(", ");
+      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];
+      var weatherObjects = (game.weathers && game.weathers.length ? game.weathers :
+        (game.dragon2d && game.dragon2d.weathers) || []);
+      var weatherNames = { 3: "Force", 4: "Lightning", 5: "Black", 6: "Random", 7: "Mirror", 8: "Tornado" };
+      var weatherSummary = weatherObjects.map(function (w) {
+        var id = typeof w.weather_type === "number" ? w.weather_type : w.type;
+        return (weatherNames[id] || ("Weather " + id)) + (typeof w.x === "number" ? " @" + Math.round(w.x) : "");
+      }).join(", ");
       var isAdukaNak = mobile === 2 || mobile === 11;
       var dis = player.look === 0 ? (isAdukaNak ? 26 : -11) : (isAdukaNak ? -26 : 11);
       var angle = player.look === 0 ? 180 - player.ang : player.ang;
@@ -149,7 +156,8 @@
       var projectiles = [];
       var unsupported = {};
       configs.forEach(function (config) {
-        (config.s || []).forEach(function (flag) { unsupported[flag] = true; });\n        if (config.o) unsupported.orbit = true;
+        (config.s || []).forEach(function (flag) { unsupported[flag] = true; });
+        if (config.o) unsupported.orbit = true;
         var friction = Array.isArray(config.f) ?
           config.f[live.angle > 90 && live.angle < 270 ? 0 : 1] : num(config.f, 0);
         var weight = num(config.w, 398);
@@ -310,7 +318,8 @@
         live.windPower + " · " + live.windAngle + "°";
       el("plPosition").textContent = Math.round(live.player.x) + ", " + Math.round(live.player.y);
       el("plAngleValue").textContent = Math.round(angleValue) + "°";
-      el("plTurn").textContent = live.isMyTurn ? "Tu turno" : "Vista de práctica";\n      el("plWeather").textContent = live.weatherSummary || "Sin fuerzas visibles";
+      el("plTurn").textContent = live.isMyTurn ? "Tu turno" : "Vista de práctica";
+      el("plWeather").textContent = live.weatherSummary || "Sin fuerzas visibles";
       el("plAngleText").textContent = Math.round(angleValue) + "°";
       el("plPowerText").textContent = powerValue;
       var info = primaryTrajectory ?
@@ -318,7 +327,8 @@
         " · Fricción: " + primaryTrajectory.friction +
         (primaryTrajectory.hit ? " · Impacto estimado: " + Math.round(primaryTrajectory.hit.x) + ", " + Math.round(primaryTrajectory.hit.y) :
           " · Sin colisión de terreno detectada") : "No hay configuración de disparo para este móvil.";
-      if (trajectory.unsupported.length) info += " · Efectos pendientes: " + trajectory.unsupported.join(", ");\n      if (live.hasWeather) info += " · Clima activo no aplicado a la trayectoria";
+      if (trajectory.unsupported.length) info += " · Efectos pendientes: " + trajectory.unsupported.join(", ");
+      if (live.hasWeather) info += " · Clima activo no aplicado a la trayectoria";
       el("physicsLabInfo").textContent = info;
       requestAnimationFrame(render);
     }
