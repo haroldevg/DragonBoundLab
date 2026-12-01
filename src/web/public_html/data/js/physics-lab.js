@@ -16,6 +16,16 @@
     21: [398, 398, 398], 22: [398, 398, 398]
   };
 
+  var MOBILE_SHOT_PHYSICS_BY_NAME = {
+    "Armor": [398, 398, 398], "Ice": [398, 398, 398], "Aduka": [392, 398, 398],
+    "Lightning": [393, 393, 393], "Bigfoot": [396, 396, 396], "J.D": [387, 387, 387],
+    "A.Sate": [398, 398, 398], "Knight": [398, 398, 398], "Fox": [398, 398, 398],
+    "Barney": [396, 396, 398], "Nak": [360, 398, 360], "Trico": [395, 395, 395],
+    "Mage": [360, 360, 360], "Turtle": [389, 389, 398], "Boomer": [244, 244, 398],
+    "Electrico": [393, 393, 398], "Dragon": [396, 396, 398], "Raon Launcher": [398, 398, 398],
+    "Frog": [398, 398, 398], "Kalsiddon": [398, 398, 398]
+  };
+
   function init() {
     var gameUi = document.getElementById("gameui");
     if (!gameUi || document.getElementById("physicsLabToggle")) return;
@@ -122,8 +132,9 @@
       }
 
       var mobile = num(player.mobile, -1);
+      var mobileName = player.mobile_data && player.mobile_data.name || "";
       var shot = num(game.selectedShot, 0);
-      var weights = MOBILE_SHOT_PHYSICS[mobile] || [398, 398, 398];
+      var weights = MOBILE_SHOT_PHYSICS_BY_NAME[mobileName] || MOBILE_SHOT_PHYSICS[mobile] || [398, 398, 398];
       var weight = weights[Math.max(0, Math.min(2, shot))];
       var isAdukaNak = mobile === 2 || mobile === 11;
       var dis = player.look === 0 ? (isAdukaNak ? 26 : -11) : (isAdukaNak ? -26 : 11);
@@ -140,7 +151,7 @@
         y: Math.floor(Math.sin(radBody) * dx + Math.cos(radBody) * dy + player.y)
       };
       return {
-        game: game, player: player, mobile: mobile, mobileName: player.mobile_data && player.mobile_data.name || ("Móvil " + mobile),
+        game: game, player: player, mobile: mobile, mobileName: mobileName || ("Móvil " + mobile),
         shot: shot, shotName: ["S1", "S2", "SS"][shot] || "S1",
         angle: angle, playerAngle: player.ang, origin: origin,
         weight: weight, friction: 0,
