@@ -204,7 +204,7 @@
     }
 
     function render() {
-      if (!state.open) return;
+      if (!state.active) return;
       var live = readLiveState();
       if (!live) {
         el("plMobile").textContent = "Esperando partida…";
@@ -218,10 +218,7 @@
       var powerValue = Number(powerInput.value);
 
       // The practice angle changes only the local player's aiming state.
-      if (document.activeElement === angleInput && typeof live.player.ChangeAngleTo === "function") {
-        live.player.ChangeAngleTo(angleValue, false);
-        live = readLiveState() || live;
-      } else if (document.activeElement !== angleInput) {
+      if (document.activeElement !== angleInput) {
         angleInput.value = Math.round(live.playerAngle);
         angleValue = Number(angleInput.value);
       }
