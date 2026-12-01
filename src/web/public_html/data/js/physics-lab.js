@@ -160,13 +160,14 @@
       var projectiles = [];
       var unsupported = {};
 
-      function trace(start, launchAngle, launchPower, weight, friction, applyWind) {
+      function trace(start, launchAngle, launchPower, weight, friction, applyWind, invertG) {
         if (applyWind && live.windPower !== null && live.windPower !== 0) {
           var b0 = Math.round(parseInt(Math.cos(live.windAngle * Math.PI / 180) * live.windPower * weight, 10)) / 100;
           var b1 = Math.round(parseInt(Math.sin(live.windAngle * Math.PI / -180) * live.windPower * weight - friction, 10)) / 100;
           friction = Math.round(friction - b0);
           weight = Math.round(weight - b1);
         }
+        if (invertG) { var swap = friction; friction = weight; weight = swap; }
         var radians = launchAngle * Math.PI / 180;
         var vx = Math.cos(radians) * launchPower;
         var vy = -Math.sin(radians) * launchPower;
@@ -193,10 +194,7 @@
         var friction = Array.isArray(config.f) ?
           config.f[live.angle > 90 && live.angle < 270 ? 0 : 1] : num(config.f, 0);
         var weight = num(config.w, 398);
-        if (config.i) {
-          var swap = friction; friction = weight; weight = swap;
-        }
-        var parent = trace(live.origin, live.angle, power, weight, friction, true);
+        var parent = trace(live.origin, live.angle, power, weight, friction, true, !!config.i);
         projectiles.push(parent);
 
         (config.b || []).forEach(function (child) {
@@ -223,7 +221,7 @@
           var childFriction = Array.isArray(child.f) ?
             child.f[directionIndex] : num(child.f, 0);
           var childWeight = num(child.w, 0);
-          var secondary = trace(spawn, childAngle, childPower, childWeight, childFriction, false);
+          var secondary = trace(spawn, childAngle, childPower, childWeight, childFriction, false, false);
           secondary.secondary = true;
           projectiles.push(secondary);
           if (child.nested) unsupported.nestedBulets = true;
