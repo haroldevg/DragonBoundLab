@@ -194,24 +194,47 @@
     }
 
     function ensureWorldCanvas(game) {
+      if (!game.ground) return null;
       var camera = document.getElementById("camara");
-      if (!camera || !game.ground) return null;
-      if (!state.canvas || !state.canvas.isConnected) {
+      var dragon2d = game.dragon2d;
+      var pixiMode = !camera && dragon2d && dragon2d.renderer && dragon2d.renderer.view;
+      var parent = camera || (pixiMode ? document.getElementById("Dragon2D") : null);
+      if (!parent) return null;
+      if (!state.canvas || !state.canvas.isConnected || state.canvas.parentNode !== parent) {
+        if (state.canvas && state.canvas.parentNode) state.canvas.parentNode.removeChild(state.canvas);
         state.canvas = document.createElement("canvas");
         state.canvas.id = "physicsLabWorldTrace";
         state.canvas.style.cssText = "position:absolute;left:0;top:0;z-index:900;pointer-events:none;display:none;";
-        camera.appendChild(state.canvas);
+        parent.appendChild(state.canvas);
       }
-      var width = game.ground.w || 0;
-      var height = game.ground.h || 0;
+      state.renderMode = pixiMode ? "pixi" : "dom";
+      var width = pixiMode ? dragon2d.renderer.view.width : game.ground.w;
+      var height = pixiMode ? dragon2d.renderer.view.height : game.ground.h;
       if (width && height && (state.canvas.width !== width || state.canvas.height !== height)) {
         state.canvas.width = width;
         state.canvas.height = height;
+      }
+      if (pixiMode) {
+        var view = dragon2d.renderer.view;
+        state.canvas.style.width = (view.clientWidth || 800) + "px";
+        state.canvas.style.height = (view.clientHeight || 600) + "px";
+      } else {
         state.canvas.style.width = width + "px";
         state.canvas.style.height = height + "px";
       }
       state.ctx = state.canvas.getContext("2d");
       return state.ctx;
+    }
+
+    function toScreenPoint(point, game) {
+      if (state.renderMode !== "pixi") return point;
+      var d2d = game.dragon2d;
+      var zoom = num(d2d.cameraScale, 1);
+      var scale = num(d2d.stage_scaled && d2d.stage_scaled.scale && d2d.stage_scaled.scale.x, 1);
+      return {
+        x: ((point.x - num(d2d.camera_x, 0)) * zoom + 400) * scale,
+        y: ((point.y - num(d2d.camera_y, 0)) * zoom + 300) * scale
+      };
     }
 
     function render() {
@@ -252,19 +275,22 @@
           ctx.shadowBlur = 5;
           ctx.beginPath();
           trajectory.points.forEach(function (p, i) {
-            if (i === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
+            var screenPoint = toScreenPoint(p, live.game);
+            if (i === 0) ctx.moveTo(screenPoint.x, screenPoint.y);
+            else ctx.lineTo(screenPoint.x, screenPoint.y);
           });
           ctx.stroke();
           ctx.shadowBlur = 0;
           ctx.fillStyle = "#8dffb1";
           ctx.beginPath();
-          ctx.arc(live.origin.x, live.origin.y, 4, 0, Math.PI * 2);
+          var originPoint = toScreenPoint(live.origin, live.game);
+          ctx.arc(originPoint.x, originPoint.y, 4, 0, Math.PI * 2);
           ctx.fill();
           if (trajectory.hit) {
             ctx.fillStyle = "#ffd166";
             ctx.beginPath();
-            ctx.arc(trajectory.hit.x, trajectory.hit.y, 5, 0, Math.PI * 2);
+            var hitPoint = toScreenPoint(trajectory.hit, live.game);
+            ctx.arc(hitPoint.x, hitPoint.y, 5, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
