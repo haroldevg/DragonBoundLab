@@ -1,29 +1,44 @@
-/* DragonBound Physics Lab
- * Ballistic equations mirrored from src/game/lib/shoot.js:
- * Vector2, Shoot.getPosAtTime() and Shoot.setWindEfect().
- * This tool is client-side only and never changes the live shot.
+/* DragonBound Physics Lab - local live practice.
+ * Mirrors src/game/game.js launch preparation and src/game/lib/shoot.js
+ * Vector2/getPosAtTime/setWindEfect. Does not send game commands.
  */
 (function () {
   "use strict";
 
-  function initPhysicsLab() {
+  var MOBILE_SHOT_PHYSICS = {
+    0: [398, 398, 398], 1: [398, 398, 398], 2: [392, 398, 398],
+    3: [393, 393, 393], 4: [396, 396, 396], 5: [387, 387, 387],
+    6: [398, 398, 398], 7: [398, 398, 398], 8: [398, 398, 398],
+    9: [398, 398, 398], 10: [396, 396, 398], 11: [360, 398, 360],
+    12: [395, 395, 395], 13: [360, 360, 360], 14: [389, 389, 398],
+    15: [244, 244, 398], 16: [393, 393, 398], 17: [398, 398, 398],
+    18: [396, 396, 398], 19: [398, 398, 398], 20: [398, 398, 398],
+    21: [398, 398, 398], 22: [398, 398, 398]
+  };
+
+  function init() {
     var gameUi = document.getElementById("gameui");
     if (!gameUi || document.getElementById("physicsLabToggle")) return;
+
+    var state = { open: false, visible: true, game: null, player: null,
+      windPower: null, windAngle: null, frame: 0, canvas: null, ctx: null };
 
     var style = document.createElement("style");
     style.textContent = [
       "#physicsLabToggle{position:absolute;right:12px;top:12px;z-index:9000;padding:8px 12px;border:1px solid #73c7ff;border-radius:6px;background:#102b42;color:#fff;font:bold 12px Arial;cursor:pointer;box-shadow:0 2px 8px #0009}",
       "#physicsLabOverlay{display:none;position:fixed;inset:0;z-index:200000;background:#000b;align-items:center;justify-content:center;font:13px Arial,sans-serif;color:#eaf4ff}",
-      "#physicsLabOverlay.open{display:flex}",
-      "#physicsLabPanel{box-sizing:border-box;width:min(940px,96vw);max-height:94vh;overflow:auto;background:#101b29;border:1px solid #47718e;border-radius:12px;padding:18px;box-shadow:0 15px 60px #000}",
-      "#physicsLabPanel *{box-sizing:border-box}#physicsLabHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}",
-      "#physicsLabHeader h2{font-size:20px;margin:0;color:#fff}#physicsLabClose{background:#26394b;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}",
-      "#physicsLabFields{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:10px;margin:12px 0}",
-      "#physicsLabFields label{display:block;color:#b7cce0;font-size:11px}#physicsLabFields input{display:block;width:100%;margin-top:5px;padding:8px;border:1px solid #425c72;border-radius:5px;background:#07121d;color:#fff}",
-      "#physicsLabActions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#physicsLabActions button{border:0;border-radius:5px;padding:9px 14px;background:#1677b9;color:white;font-weight:bold;cursor:pointer}",
-      "#physicsLabCanvas{display:block;width:100%;height:360px;background:#07111b;border:1px solid #31495e;border-radius:6px}",
-      "#physicsLabInfo{margin-top:9px;color:#b7cce0;line-height:1.5}#physicsLabNote{font-size:11px;color:#8fa9bd;margin-top:10px}",
-      "@media(max-width:650px){#physicsLabFields{grid-template-columns:repeat(2,minmax(100px,1fr))}#physicsLabCanvas{height:260px}}"
+      "#physicsLabOverlay.open{display:flex}#physicsLabPanel{box-sizing:border-box;width:min(760px,96vw);max-height:94vh;overflow:auto;background:#101b29;border:1px solid #47718e;border-radius:12px;padding:18px;box-shadow:0 15px 60px #000}",
+      "#physicsLabPanel *{box-sizing:border-box}#physicsLabHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#physicsLabHeader h2{font-size:20px;margin:0;color:#fff}",
+      "#physicsLabClose{background:#26394b;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}",
+      "#physicsLabMeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}",
+      ".pl-meta{background:#0a1420;border:1px solid #293f53;border-radius:6px;padding:8px;color:#9db6ca;font-size:11px}.pl-meta b{display:block;color:#fff;font-size:14px;margin-top:4px}",
+      "#physicsLabFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}",
+      "#physicsLabFields label{display:block;color:#b7cce0;font-size:12px}#physicsLabFields input{display:block;width:100%;margin-top:8px;accent-color:#42b9f2}",
+      ".pl-value{float:right;color:#fff;font-weight:bold}#physicsLabActions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}",
+      "#physicsLabActions button{border:0;border-radius:5px;padding:9px 14px;background:#1677b9;color:white;font-weight:bold;cursor:pointer}",
+      "#physicsLabInfo{margin-top:9px;color:#b7cce0;line-height:1.5}#physicsLabNote{font-size:11px;color:#8fa9bd;margin-top:10px;line-height:1.45}",
+      "#physicsLabVisibility{display:flex;align-items:center;gap:8px;color:#c9d9e6;font-size:12px;margin-top:8px}",
+      "@media(max-width:520px){#physicsLabMeta{grid-template-columns:repeat(2,minmax(0,1fr))}#physicsLabFields{grid-template-columns:1fr}}"
     ].join("");
     document.head.appendChild(style);
 
@@ -31,7 +46,7 @@
     toggle.id = "physicsLabToggle";
     toggle.type = "button";
     toggle.textContent = "⚙ Physics Lab";
-    toggle.title = "Abrir simulador balístico";
+    toggle.title = "Abrir simulador local de trayectorias";
     gameUi.appendChild(toggle);
 
     var overlay = document.createElement("div");
@@ -39,136 +54,271 @@
     overlay.innerHTML =
       '<section id="physicsLabPanel" role="dialog" aria-modal="true" aria-label="Physics Lab">' +
         '<header id="physicsLabHeader"><h2>DragonBound Physics Lab</h2><button id="physicsLabClose" type="button">Cerrar ✕</button></header>' +
-        '<div id="physicsLabFields">' +
-          '<label>Origen X<input id="plX" type="number" value="500" step="1"></label>' +
-          '<label>Origen Y<input id="plY" type="number" value="300" step="1"></label>' +
-          '<label>Ángulo (°)<input id="plAngle" type="number" value="45" min="0" max="360" step="1"></label>' +
-          '<label>Potencia<input id="plPower" type="number" value="234" min="0" step="1"></label>' +
-          '<label>Fricción (ax)<input id="plFriction" type="number" value="0" step="0.01"></label>' +
-          '<label>Peso (ay)<input id="plWeight" type="number" value="398" step="0.01"></label>' +
-          '<label>Viento (fuerza)<input id="plWindPower" type="number" value="0" min="0" step="1"></label>' +
-          '<label>Viento (ángulo °)<input id="plWindAngle" type="number" value="90" step="1"></label>' +
+        '<div id="physicsLabMeta">' +
+          '<div class="pl-meta">Móvil<b id="plMobile">Esperando partida…</b></div>' +
+          '<div class="pl-meta">Disparo<b id="plShot">—</b></div>' +
+          '<div class="pl-meta">Viento<b id="plWind">Sincronizando…</b></div>' +
+          '<div class="pl-meta">Posición<b id="plPosition">—</b></div>' +
+          '<div class="pl-meta">Ángulo del móvil<b id="plAngleValue">—</b></div>' +
+          '<div class="pl-meta">Turno<b id="plTurn">—</b></div>' +
         '</div>' +
-        '<div id="physicsLabActions"><button id="plSimulate" type="button">Simular trayectoria</button><button id="plClear" type="button">Limpiar</button></div>' +
-        '<canvas id="physicsLabCanvas" width="900" height="360"></canvas>' +
-        '<div id="physicsLabInfo">Configura los parámetros y ejecuta la simulación.</div>' +
-        '<div id="physicsLabNote">Modelo de trayectoria basado en Shoot: t/485, Vector2(angle, power), Math.ceil y ajuste de viento setWindEfect(). Los coeficientes de fricción/peso deben corresponder al proyectil seleccionado. La simulación es independiente y no envía disparos al servidor.</div>' +
+        '<div id="physicsLabFields">' +
+          '<label>Ángulo <span class="pl-value" id="plAngleText">—</span><input id="plAngle" type="range" min="0" max="180" value="45" step="1"></label>' +
+          '<label>Potencia <span class="pl-value" id="plPowerText">234</span><input id="plPower" type="range" min="0" max="400" value="234" step="1"></label>' +
+        '</div>' +
+        '<div id="physicsLabActions"><button id="plReset" type="button">Restablecer ángulo</button><button id="plRefresh" type="button">Sincronizar datos</button></div>' +
+        '<label id="physicsLabVisibility"><input id="plVisible" type="checkbox" checked> Mostrar trayectoria sobre el mapa</label>' +
+        '<div id="physicsLabInfo">La trayectoria se actualiza al mover los controles.</div>' +
+        '<div id="physicsLabNote">Práctica local: el trazo se dibuja sobre el mapa del juego. Se lee tu móvil, posición, orientación, disparo y ángulo actuales. Los cálculos usan la conversión de potencia (×234/100), el origen del proyectil, el viento y la fórmula Shoot (t/485, Math.ceil). El simulador no envía disparos ni consume turnos. El viento se sincroniza al recibir una actualización del juego.</div>' +
       '</section>';
     document.body.appendChild(overlay);
 
-    function value(id) {
-      var n = Number(document.getElementById(id).value);
-      return Number.isFinite(n) ? n : 0;
+    function el(id) { return document.getElementById(id); }
+    function num(v, fallback) { return typeof v === "number" && isFinite(v) ? v : fallback; }
+    function currentGame() {
+      try { return window.DN && window.DN.game ? window.DN.game : null; }
+      catch (_) { return null; }
     }
 
-    function simulate() {
-      var x0 = value("plX");
-      var y0 = value("plY");
-      var angle = value("plAngle");
-      var power = value("plPower");
-      var friction = value("plFriction");
-      var weight = value("plWeight");
-      var windPower = value("plWindPower");
-      var windAngle = value("plWindAngle");
+    function hookGame(game) {
+      if (!game || game.__physicsLabHooks) return;
+      game.__physicsLabHooks = true;
+      if (typeof game.DrawWind === "function") {
+        var drawWind = game.DrawWind;
+        game.DrawWind = function (power, angle) {
+          state.windPower = num(power, state.windPower);
+          state.windAngle = num(angle, state.windAngle);
+          return drawWind.apply(this, arguments);
+        };
+      }
+      if (typeof game.SetWeather === "function") {
+        var setWeather = game.SetWeather;
+        game.SetWeather = function () {
+          var result = setWeather.apply(this, arguments);
+          return result;
+        };
+      }
+    }
 
-      // Exact vector convention used by src/game/lib/vect.js / Shoot.
-      var radians = angle * Math.PI / 180;
-      var vx = Math.cos(radians) * power;
-      var vy = -Math.sin(radians) * power;
+    function readLiveState() {
+      var game = currentGame();
+      if (!game) return null;
+      hookGame(game);
+      var index = game.my_player_index;
+      var player = index >= 0 && game.players ? game.players[index] : null;
+      if (!player) return null;
+      state.game = game;
+      state.player = player;
 
-      // Exact wind adjustment from Shoot.setWindEfect().
-      if (windPower !== 0) {
-        var b0 = Math.round(parseInt(Math.cos(windAngle * Math.PI / 180) * windPower * weight, 10)) / 100;
-        var b1 = Math.round(parseInt(Math.sin(windAngle * Math.PI / -180) * windPower * weight - friction, 10)) / 100;
+      if (typeof game.wind_power === "number") state.windPower = game.wind_power;
+      if (typeof game.wind_angle === "number") state.windAngle = game.wind_angle;
+
+      var mobile = num(player.mobile, -1);
+      var shot = num(game.selectedShot, 0);
+      var weights = MOBILE_SHOT_PHYSICS[mobile] || [398, 398, 398];
+      var weight = weights[Math.max(0, Math.min(2, shot))];
+      var isAdukaNak = mobile === 2 || mobile === 11;
+      var dis = player.look === 0 ? (isAdukaNak ? 26 : -11) : (isAdukaNak ? -26 : 11);
+      var angle = player.look === 0 ? 180 - player.ang : player.ang;
+      angle -= num(player.body, 0);
+      var origin = {
+        x: num(player.x, 0) + dis,
+        y: num(player.y, 0) - (isAdukaNak ? 31 : 28)
+      };
+      var radBody = num(player.body, 0) * Math.PI / 180;
+      var dx = origin.x - player.x, dy = origin.y - player.y;
+      origin = {
+        x: Math.floor(Math.cos(radBody) * dx - Math.sin(radBody) * dy + player.x),
+        y: Math.floor(Math.sin(radBody) * dx + Math.cos(radBody) * dy + player.y)
+      };
+      return {
+        game: game, player: player, mobile: mobile, mobileName: player.mobile_data && player.mobile_data.name || ("Móvil " + mobile),
+        shot: shot, shotName: ["S1", "S2", "SS"][shot] || "S1",
+        angle: angle, playerAngle: player.ang, origin: origin,
+        weight: weight, friction: 0,
+        windPower: state.windPower, windAngle: state.windAngle,
+        isMyTurn: game.turn === game.my_player_number
+      };
+    }
+
+    function makeTrajectory(live, rawPower) {
+      var power = parseInt((rawPower * 234) / 100, 10);
+      var angle = live.angle * Math.PI / 180;
+      var vx = Math.cos(angle) * power;
+      var vy = -Math.sin(angle) * power;
+      var friction = live.friction;
+      var weight = live.weight;
+
+      if (live.windPower !== null && live.windPower !== 0) {
+        var b0 = Math.round(parseInt(Math.cos(live.windAngle * Math.PI / 180) * live.windPower * weight, 10)) / 100;
+        var b1 = Math.round(parseInt(Math.sin(live.windAngle * Math.PI / -180) * live.windPower * weight - friction, 10)) / 100;
         friction = Math.round(friction - b0);
         weight = Math.round(weight - b1);
       }
 
       var points = [];
-      var last = { x: x0, y: y0 };
-      var hitGround = false;
-      for (var frame = 0; frame <= 2400; frame += 1) {
-        // Exact Shoot.getPosAtTime() time scale and rounding.
+      var ground = live.game.ground;
+      for (var frame = 0; frame <= 2400; frame++) {
         var t = frame / 485;
-        var p = {
-          x: Math.ceil(x0 + vx * t + (friction * t * t) / 2),
-          y: Math.ceil(y0 + vy * t + (weight * t * t) / 2)
+        var point = {
+          x: Math.ceil(live.origin.x + vx * t + (friction * t * t) / 2),
+          y: Math.ceil(live.origin.y + vy * t + (weight * t * t) / 2)
         };
-        points.push(p);
-        if (frame > 0 && p.y >= 350) { last = p; hitGround = true; break; }
-        last = p;
-        if (p.x < -500 || p.x > 1400 || p.y > 1200) break;
+        points.push(point);
+        if (frame > 1 && ground && typeof ground.IsPixel === "function" &&
+            ground.IsPixel(Math.round(point.x), Math.round(point.y))) {
+          return { points: points, hit: point, power: power, weight: weight, friction: friction };
+        }
+        if (ground && (point.x < 0 || point.x >= ground.w || point.y >= ground.h)) break;
       }
-
-      var canvas = document.getElementById("physicsLabCanvas");
-      var ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#29465d";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, 350);
-      ctx.lineTo(900, 350);
-      ctx.stroke();
-
-      var minX = Math.min.apply(null, points.map(function (p) { return p.x; }));
-      var maxX = Math.max.apply(null, points.map(function (p) { return p.x; }));
-      var minY = Math.min.apply(null, points.map(function (p) { return p.y; }));
-      var maxY = Math.max.apply(null, points.map(function (p) { return p.y; }));
-      var rangeX = Math.max(1, maxX - minX);
-      var rangeY = Math.max(1, maxY - minY);
-      var scale = Math.min(850 / rangeX, 300 / rangeY);
-      var offsetX = 25 - minX * scale;
-      var offsetY = 20 - minY * scale;
-
-      ctx.strokeStyle = "#57d3ff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      points.forEach(function (p, index) {
-        var px = offsetX + p.x * scale;
-        var py = offsetY + p.y * scale;
-        if (index === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      });
-      ctx.stroke();
-      ctx.fillStyle = "#8dffb1";
-      ctx.beginPath();
-      ctx.arc(offsetX + x0 * scale, offsetY + y0 * scale, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffce73";
-      ctx.beginPath();
-      ctx.arc(offsetX + last.x * scale, offsetY + last.y * scale, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      document.getElementById("physicsLabInfo").textContent =
-        "Punto final: X " + last.x + " · Y " + last.y +
-        " · Frames: " + (points.length - 1) +
-        " · Fricción aplicada: " + friction +
-        " · Peso aplicado: " + weight +
-        (hitGround ? " · Fin: nivel de suelo de referencia (Y=350)" : "");
+      return { points: points, hit: null, power: power, weight: weight, friction: friction };
     }
 
-    function close() { overlay.classList.remove("open"); }
-    toggle.addEventListener("click", function () {
+    function ensureWorldCanvas(game) {
+      var camera = document.getElementById("camara");
+      if (!camera || !game.ground) return null;
+      if (!state.canvas || !state.canvas.isConnected) {
+        state.canvas = document.createElement("canvas");
+        state.canvas.id = "physicsLabWorldTrace";
+        state.canvas.style.cssText = "position:absolute;left:0;top:0;z-index:900;pointer-events:none;display:none;";
+        camera.appendChild(state.canvas);
+      }
+      var width = game.ground.w || 0;
+      var height = game.ground.h || 0;
+      if (width && height && (state.canvas.width !== width || state.canvas.height !== height)) {
+        state.canvas.width = width;
+        state.canvas.height = height;
+        state.canvas.style.width = width + "px";
+        state.canvas.style.height = height + "px";
+      }
+      state.ctx = state.canvas.getContext("2d");
+      return state.ctx;
+    }
+
+    function render() {
+      if (!state.open) return;
+      var live = readLiveState();
+      if (!live) {
+        el("plMobile").textContent = "Esperando partida…";
+        el("plInfo").textContent = "Entra a una partida para sincronizar el móvil y los parámetros.";
+        requestAnimationFrame(render);
+        return;
+      }
+      var angleInput = el("plAngle");
+      var powerInput = el("plPower");
+      var angleValue = Number(angleInput.value);
+      var powerValue = Number(powerInput.value);
+
+      // The practice angle changes only the local player's aiming state.
+      if (document.activeElement === angleInput && typeof live.player.ChangeAngleTo === "function") {
+        live.player.ChangeAngleTo(angleValue, false);
+        live = readLiveState() || live;
+      } else if (document.activeElement !== angleInput) {
+        angleInput.value = Math.round(live.playerAngle);
+        angleValue = Number(angleInput.value);
+      }
+
+      live.angle = live.player.look === 0 ? 180 - angleValue : angleValue;
+      live.angle -= num(live.player.body, 0);
+
+      var trajectory = makeTrajectory(live, powerValue);
+      var ctx = ensureWorldCanvas(live.game);
+      if (ctx) {
+        ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+        state.canvas.style.display = state.visible ? "block" : "none";
+        if (state.visible && trajectory.points.length) {
+          ctx.save();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = "#48d5ff";
+          ctx.shadowColor = "#48d5ff";
+          ctx.shadowBlur = 5;
+          ctx.beginPath();
+          trajectory.points.forEach(function (p, i) {
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#8dffb1";
+          ctx.beginPath();
+          ctx.arc(live.origin.x, live.origin.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          if (trajectory.hit) {
+            ctx.fillStyle = "#ffd166";
+            ctx.beginPath();
+            ctx.arc(trajectory.hit.x, trajectory.hit.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      el("plMobile").textContent = live.mobileName;
+      el("plShot").textContent = live.shotName;
+      el("plWind").textContent = live.windPower === null ? "Esperando actualización" :
+        live.windPower + " · " + live.windAngle + "°";
+      el("plPosition").textContent = Math.round(live.player.x) + ", " + Math.round(live.player.y);
+      el("plAngleValue").textContent = Math.round(angleValue) + "°";
+      el("plTurn").textContent = live.isMyTurn ? "Tu turno" : "Vista de práctica";
+      el("plAngleText").textContent = Math.round(angleValue) + "°";
+      el("plPowerText").textContent = powerValue;
+      el("physicsLabInfo").textContent =
+        "Potencia del motor: " + trajectory.power +
+        " · Peso: " + trajectory.weight +
+        " · Fricción: " + trajectory.friction +
+        (trajectory.hit ? " · Impacto estimado: " + Math.round(trajectory.hit.x) + ", " + Math.round(trajectory.hit.y) :
+          " · Sin colisión de terreno detectada");
+      requestAnimationFrame(render);
+    }
+
+    function open() {
+      state.open = true;
       overlay.classList.add("open");
-      simulate();
+      if (state.canvas) state.canvas.style.display = state.visible ? "block" : "none";
+      requestAnimationFrame(render);
+    }
+    function close() {
+      state.open = false;
+      overlay.classList.remove("open");
+      if (state.canvas) state.canvas.style.display = "none";
+    }
+
+    toggle.addEventListener("click", open);
+    el("physicsLabClose").addEventListener("click", close);
+    overlay.addEventListener("click", function (event) { if (event.target === overlay) close(); });
+    el("plAngle").addEventListener("input", function () {
+      var live = readLiveState();
+      if (live && typeof live.player.ChangeAngleTo === "function") {
+        live.player.ChangeAngleTo(Number(this.value), false);
+      }
     });
-    document.getElementById("physicsLabClose").addEventListener("click", close);
-    overlay.addEventListener("click", function (event) {
-      if (event.target === overlay) close();
+    el("plPower").addEventListener("input", function () {
+      el("plPowerText").textContent = this.value;
     });
-    document.getElementById("plSimulate").addEventListener("click", simulate);
-    document.getElementById("plClear").addEventListener("click", function () {
-      var ctx = document.getElementById("physicsLabCanvas").getContext("2d");
-      ctx.clearRect(0, 0, 900, 360);
-      document.getElementById("physicsLabInfo").textContent = "Lienzo limpio.";
+    el("plReset").addEventListener("click", function () {
+      var live = readLiveState();
+      if (!live) return;
+      el("plAngle").value = live.playerAngle;
+      if (typeof live.player.ChangeAngleTo === "function") live.player.ChangeAngleTo(live.playerAngle, true);
     });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") close();
+    el("plRefresh").addEventListener("click", function () {
+      state.game = null;
+      var live = readLiveState();
+      if (live) {
+        el("plAngle").value = live.playerAngle;
+        el("plMobile").textContent = live.mobileName;
+      }
     });
+    el("plVisible").addEventListener("change", function () {
+      state.visible = this.checked;
+      if (state.canvas) state.canvas.style.display = state.open && state.visible ? "block" : "none";
+    });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape") close(); });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initPhysicsLab);
-  } else {
-    initPhysicsLab();
+  function waitForGameUi() {
+    if (document.getElementById("gameui")) init();
+    else setTimeout(waitForGameUi, 500);
   }
+  waitForGameUi();
 })();
