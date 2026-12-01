@@ -116,7 +116,8 @@
       var mobileName = player.mobile_data && player.mobile_data.name || "";
       var shot = num(game.selectedShot, num(player.selected_shot, 0));
       var mobileConfig = MOBILE_SHOT_CONFIGS[mobile];
-      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];\n      var hasProjectileConfig = projectileConfigs.length > 0;
+      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];
+      var hasProjectileConfig = projectileConfigs.length > 0;
       var weatherObjects = (game.weathers && game.weathers.length ? game.weathers :
         (game.dragon2d && game.dragon2d.weathers) || []);
       var weatherNames = { 0: "Thor", 1: "Wind change", 2: "No items", 3: "Force", 4: "Lightning", 5: "Black", 6: "Random", 7: "Mirror", 8: "Tornado", 9: "None", 10: "Moon", 11: "Land" };
@@ -151,7 +152,8 @@
     function makeTrajectory(live, rawPower) {
       var power = parseInt((rawPower * 234) / 100, 10);
       var angle = live.angle * Math.PI / 180;
-      var configs = live.projectileConfigs;\n      if (!configs.length) return { projectiles: [], unsupported: ["mobileConfigUnavailable"], count: 0 };
+      var configs = live.projectileConfigs;
+      if (!configs.length) return { projectiles: [], unsupported: ["mobileConfigUnavailable"], count: 0 };
       var ground = live.game.ground || (live.game.dragon2d && live.game.dragon2d.ground);
       var projectiles = [];
       var unsupported = {};
