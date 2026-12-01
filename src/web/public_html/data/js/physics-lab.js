@@ -20,17 +20,17 @@
     var gameUi = document.getElementById("gameui");
     if (!gameUi || document.getElementById("physicsLabToggle")) return;
 
-    var state = { open: false, visible: true, game: null, player: null,
+    var state = { open: false, active: false, visible: true, game: null, player: null,
       windPower: null, windAngle: null, frame: 0, canvas: null, ctx: null };
 
     var style = document.createElement("style");
     style.textContent = [
       "#physicsLabToggle{position:absolute;right:12px;top:12px;z-index:9000;padding:8px 12px;border:1px solid #73c7ff;border-radius:6px;background:#102b42;color:#fff;font:bold 12px Arial;cursor:pointer;box-shadow:0 2px 8px #0009}",
-      "#physicsLabOverlay{display:none;position:fixed;inset:0;z-index:200000;background:#000b;align-items:center;justify-content:center;font:13px Arial,sans-serif;color:#eaf4ff}",
-      "#physicsLabOverlay.open{display:flex}#physicsLabPanel{box-sizing:border-box;width:min(760px,96vw);max-height:94vh;overflow:auto;background:#101b29;border:1px solid #47718e;border-radius:12px;padding:18px;box-shadow:0 15px 60px #000}",
+      "#physicsLabOverlay{display:none;position:fixed;inset:0;z-index:200000;background:transparent;align-items:flex-start;justify-content:flex-end;padding:65px 12px 12px;pointer-events:none;font:13px Arial,sans-serif;color:#eaf4ff}",
+      "#physicsLabOverlay.open{display:flex}#physicsLabPanel{pointer-events:auto;box-sizing:border-box;width:min(360px,94vw);max-height:calc(100vh - 80px);overflow:auto;background:#101b29ee;border:1px solid #47718e;border-radius:12px;padding:14px;box-shadow:0 15px 60px #000}",
       "#physicsLabPanel *{box-sizing:border-box}#physicsLabHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#physicsLabHeader h2{font-size:20px;margin:0;color:#fff}",
       "#physicsLabClose{background:#26394b;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer}",
-      "#physicsLabMeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}",
+      "#physicsLabMeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}",
       ".pl-meta{background:#0a1420;border:1px solid #293f53;border-radius:6px;padding:8px;color:#9db6ca;font-size:11px}.pl-meta b{display:block;color:#fff;font-size:14px;margin-top:4px}",
       "#physicsLabFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}",
       "#physicsLabFields label{display:block;color:#b7cce0;font-size:12px}#physicsLabFields input{display:block;width:100%;margin-top:8px;accent-color:#42b9f2}",
@@ -38,7 +38,7 @@
       "#physicsLabActions button{border:0;border-radius:5px;padding:9px 14px;background:#1677b9;color:white;font-weight:bold;cursor:pointer}",
       "#physicsLabInfo{margin-top:9px;color:#b7cce0;line-height:1.5}#physicsLabNote{font-size:11px;color:#8fa9bd;margin-top:10px;line-height:1.45}",
       "#physicsLabVisibility{display:flex;align-items:center;gap:8px;color:#c9d9e6;font-size:12px;margin-top:8px}",
-      "@media(max-width:520px){#physicsLabMeta{grid-template-columns:repeat(2,minmax(0,1fr))}#physicsLabFields{grid-template-columns:1fr}}"
+      "@media(max-width:520px){#physicsLabFields{grid-template-columns:1fr}#physicsLabOverlay{padding:54px 6px 6px}}"
     ].join("");
     document.head.appendChild(style);
 
@@ -66,7 +66,7 @@
           '<label>Ángulo <span class="pl-value" id="plAngleText">—</span><input id="plAngle" type="range" min="0" max="180" value="45" step="1"></label>' +
           '<label>Potencia <span class="pl-value" id="plPowerText">234</span><input id="plPower" type="range" min="0" max="400" value="234" step="1"></label>' +
         '</div>' +
-        '<div id="physicsLabActions"><button id="plReset" type="button">Restablecer ángulo</button><button id="plRefresh" type="button">Sincronizar datos</button></div>' +
+        '<div id="physicsLabActions"><button id="plReset" type="button">Restablecer ángulo</button><button id="plRefresh" type="button">Sincronizar</button><button id="plDisable" type="button">Desactivar</button></div>' +
         '<label id="physicsLabVisibility"><input id="plVisible" type="checkbox" checked> Mostrar trayectoria sobre el mapa</label>' +
         '<div id="physicsLabInfo">La trayectoria se actualiza al mover los controles.</div>' +
         '<div id="physicsLabNote">Práctica local: el trazo se dibuja sobre el mapa del juego. Se lee tu móvil, posición, orientación, disparo y ángulo actuales. Los cálculos usan la conversión de potencia (×234/100), el origen del proyectil, el viento y la fórmula Shoot (t/485, Math.ceil). El simulador no envía disparos ni consume turnos. El viento se sincroniza al recibir una actualización del juego.</div>' +
@@ -200,7 +200,7 @@
       var live = readLiveState();
       if (!live) {
         el("plMobile").textContent = "Esperando partida…";
-        el("plInfo").textContent = "Entra a una partida para sincronizar el móvil y los parámetros.";
+        el("physicsLabInfo").textContent = "Entra a una partida para sincronizar el móvil y los parámetros.";
         requestAnimationFrame(render);
         return;
       }
@@ -309,7 +309,7 @@
         el("plMobile").textContent = live.mobileName;
       }
     });
-    el("plVisible").addEventListener("change", function () {
+    el("plDisable").addEventListener("click", disable);\n    el("plVisible").addEventListener("change", function () {
       state.visible = this.checked;
       if (state.canvas) state.canvas.style.display = state.open && state.visible ? "block" : "none";
     });
