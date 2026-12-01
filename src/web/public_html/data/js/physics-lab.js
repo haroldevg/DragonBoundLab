@@ -112,7 +112,14 @@
 
       if (typeof game.wind_power === "number") state.windPower = game.wind_power;
       if (typeof game.wind_angle === "number") state.windAngle = game.wind_angle;
-      if (Array.isArray(window.__dragonboundPhysicsWind)) {\n        state.windPower = num(window.__dragonboundPhysicsWind[0], state.windPower);\n        state.windAngle = num(window.__dragonboundPhysicsWind[1], state.windAngle);\n      }\n      if (Array.isArray(game.next_wind)) {\n        state.windPower = num(game.next_wind[0], state.windPower);\n        state.windAngle = num(game.next_wind[1], state.windAngle);\n      }
+      if (Array.isArray(window.__dragonboundPhysicsWind)) {
+        state.windPower = num(window.__dragonboundPhysicsWind[0], state.windPower);
+        state.windAngle = num(window.__dragonboundPhysicsWind[1], state.windAngle);
+      }
+      if (Array.isArray(game.next_wind)) {
+        state.windPower = num(game.next_wind[0], state.windPower);
+        state.windAngle = num(game.next_wind[1], state.windAngle);
+      }
 
       var mobile = num(player.mobile, -1);
       var shot = num(game.selectedShot, 0);
@@ -288,10 +295,7 @@
     el("physicsLabClose").addEventListener("click", close);
     overlay.addEventListener("click", function (event) { if (event.target === overlay) close(); });
     el("plAngle").addEventListener("input", function () {
-      var live = readLiveState();
-      if (live && typeof live.player.ChangeAngleTo === "function") {
-        live.player.ChangeAngleTo(Number(this.value), false);
-      }
+      /* Practice angle is local and never mutates the active player. */
     });
     el("plPower").addEventListener("input", function () {
       el("plPowerText").textContent = this.value;
@@ -310,7 +314,8 @@
         el("plMobile").textContent = live.mobileName;
       }
     });
-    el("plDisable").addEventListener("click", disable);\n    el("plVisible").addEventListener("change", function () {
+    el("plDisable").addEventListener("click", disable);
+    el("plVisible").addEventListener("change", function () {
       state.visible = this.checked;
       if (state.canvas) state.canvas.style.display = state.open && state.visible ? "block" : "none";
     });
