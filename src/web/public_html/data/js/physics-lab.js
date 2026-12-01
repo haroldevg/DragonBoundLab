@@ -5,26 +5,7 @@
 (function () {
   "use strict";
 
-  var MOBILE_SHOT_PHYSICS = {
-    0: [398, 398, 398], 1: [398, 398, 398], 2: [392, 398, 398],
-    3: [393, 393, 393], 4: [396, 396, 396], 5: [387, 387, 387],
-    6: [398, 398, 398], 7: [398, 398, 398], 8: [398, 398, 398],
-    9: [398, 398, 398], 10: [396, 396, 398], 11: [360, 398, 360],
-    12: [395, 395, 395], 13: [360, 360, 360], 14: [389, 389, 398],
-    15: [244, 244, 398], 16: [393, 393, 398], 17: [398, 398, 398],
-    18: [396, 396, 398], 19: [398, 398, 398], 20: [398, 398, 398],
-    21: [398, 398, 398], 22: [398, 398, 398]
-  };
-
-  var MOBILE_SHOT_PHYSICS_BY_NAME = {
-    "Armor": [398, 398, 398], "Ice": [398, 398, 398], "Aduka": [392, 398, 398],
-    "Lightning": [393, 393, 393], "Bigfoot": [396, 396, 396], "J.D": [387, 387, 387],
-    "A.Sate": [398, 398, 398], "Knight": [398, 398, 398], "Fox": [398, 398, 398],
-    "Barney": [396, 396, 398], "Nak": [360, 398, 360], "Trico": [395, 395, 395],
-    "Mage": [360, 360, 360], "Turtle": [389, 389, 398], "Boomer": [244, 244, 398],
-    "Electrico": [393, 393, 398], "Dragon": [396, 396, 398], "Raon Launcher": [398, 398, 398],
-    "Frog": [398, 398, 398], "Kalsiddon": [398, 398, 398]
-  };
+  var MOBILE_SHOT_CONFIGS = [{"id":0,"name":"Armor","shots":[[{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":[]},{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":["addAtMaxT"]}]]},{"id":1,"name":"Ice","shots":[[{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":[]}]]},{"id":2,"name":"Aduka","shots":[[{"w":392,"f":0,"t":0,"s":[]}],[{"w":392,"f":0,"t":200,"s":["addAtEnd"]},{"w":392,"f":0,"t":400,"s":["addAtEnd"]},{"w":392,"f":0,"t":600,"s":["addAtEnd"]}],[{"w":392,"f":0,"t":0,"s":["addAtCollide"]}]]},{"id":3,"name":"Lightning","shots":[[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":393,"f":0,"t":1000,"s":["addAtEnd"]}]]},{"id":4,"name":"Bigfoot","shots":[[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":200,"s":[]},{"w":396,"f":0,"t":300,"s":[]}],[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":100,"s":[]}],[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":50,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":150,"s":[]},{"w":396,"f":0,"t":200,"s":[]},{"w":396,"f":0,"t":250,"s":[]},{"w":396,"f":0,"t":300,"s":[]},{"w":396,"f":0,"t":350,"s":[]}]]},{"id":5,"name":"J.D","shots":[[{"w":387,"f":0,"t":0,"s":[]}],[{"w":387,"f":0,"t":0,"s":[]}],[{"w":387,"f":0,"t":0,"s":[]}]]},{"id":6,"name":"A.Sate","shots":[[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}]]},{"id":7,"name":"Random","shots":[[],[],[]]},{"id":8,"name":"Knight","shots":[[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}]]},{"id":9,"name":"Fox","shots":[[{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":[]}]]},{"id":10,"name":"Barney","shots":[[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":200,"s":[]},{"w":396,"f":0,"t":300,"s":[]}],[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":100,"s":[]}],[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":50,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":150,"s":[]},{"w":396,"f":0,"t":200,"s":[]},{"w":396,"f":0,"t":250,"s":[]},{"w":396,"f":0,"t":300,"s":[]},{"w":396,"f":0,"t":350,"s":[]}]]},{"id":11,"name":"Nak","shots":[[{"w":360,"f":0,"t":0,"s":[]}],[{"w":360,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":360,"f":0,"t":100,"s":[]}]]},{"id":12,"name":"Trico","shots":[[{"w":395,"f":0,"t":0,"s":[]}],[{"w":395,"f":0,"t":0,"s":[]},{"w":395,"f":0,"t":0,"o":[180,[150,-150],0.5,45],"s":[]},{"w":395,"f":0,"t":0,"o":[0,[150,-150],0.5,45],"s":[]}],[{"w":395,"f":0,"t":0,"s":[]}]]},{"id":13,"name":"Mage","shots":[[{"w":360,"f":0,"t":0,"s":[]}],[{"w":360,"f":0,"t":0,"s":[]},{"w":360,"f":0,"t":0,"s":[]}],[{"w":360,"f":0,"t":0,"s":[]}]]},{"id":14,"name":"Turtle","shots":[[{"w":389,"f":0,"t":0,"s":[]}],[{"w":389,"f":0,"t":0,"s":[]},{"w":389,"f":0,"t":0,"s":[]}],[{"w":389,"f":0,"t":0,"s":["addAtMaxT","bulets"]}]]},{"id":15,"name":"Boomer","shots":[[{"w":244,"f":0,"t":0,"s":[]}],[{"w":244,"f":0,"t":0,"s":[]},{"w":244,"f":0,"t":100,"s":[]},{"w":244,"f":0,"t":200,"s":[]},{"w":244,"f":0,"t":300,"s":[]}],[{"w":244,"f":0,"t":0,"s":["addAtMaxT"]}]]},{"id":16,"name":"Electrico","shots":[[{"w":393,"f":0,"t":0,"s":["addAtEnd"]},{"w":393,"f":0,"t":0,"s":["addAtEnd"]},{"w":393,"f":0,"t":0,"s":["addAtEnd"]}],[{"w":393,"f":0,"t":1000,"s":["addAtEnd"]},{"w":393,"f":0,"t":1000,"o":[180,150,0.5,45],"s":["addAtEnd"]},{"w":393,"f":0,"t":1000,"o":[0,150,0.5,45],"s":["addAtEnd"]}],[{"w":393,"f":0,"t":1000,"s":[]}]]},{"id":17,"name":"Grub","shots":[[],[],[]]},{"id":18,"name":"Dragon","shots":[[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":200,"s":[]},{"w":396,"f":0,"t":300,"s":[]}],[{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":0,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":100,"s":[]},{"w":396,"f":0,"t":100,"s":[]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd"]}]]},{"id":19,"name":"Raon Launcher","shots":[[{"w":398,"f":0,"t":0,"s":[]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd","walk"]},{"w":398,"f":0,"t":100,"s":["addAtEnd","walk"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd","walk"]}]]},{"id":20,"name":"Randomizer","shots":[[],[],[]]},{"id":21,"name":"Frog","shots":[[{"w":393,"f":0,"t":0,"s":["addAtEnd","walk"]}],[{"w":393,"f":0,"t":0,"s":["addAtEnd","walk"]}],[{"w":393,"f":0,"t":0,"s":["addAtEnd","walk"]}]]},{"id":22,"name":"Kalsiddon","shots":[[{"w":398,"f":[-165,165],"t":0,"s":["addAtEnd","addAtMaxT","addAtTime","bulets"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd","addAtMaxT","addAtTime","bulets"]}],[{"w":398,"f":0,"t":0,"s":["addAtEnd","addAtMaxT","addAtTime","bulets"]}]]}];
 
   function init() {
     var gameUi = document.getElementById("gameui");
@@ -133,9 +114,9 @@
 
       var mobile = num(player.mobile, -1);
       var mobileName = player.mobile_data && player.mobile_data.name || "";
-      var shot = num(game.selectedShot, 0);
-      var weights = MOBILE_SHOT_PHYSICS_BY_NAME[mobileName] || MOBILE_SHOT_PHYSICS[mobile] || [398, 398, 398];
-      var weight = weights[Math.max(0, Math.min(2, shot))];
+      var shot = num(game.selectedShot, num(player.selected_shot, 0));
+      var mobileConfig = MOBILE_SHOT_CONFIGS[mobile];
+      var projectileConfigs = mobileConfig && mobileConfig.shots[Math.max(0, Math.min(2, shot))] || [];
       var isAdukaNak = mobile === 2 || mobile === 11;
       var dis = player.look === 0 ? (isAdukaNak ? 26 : -11) : (isAdukaNak ? -26 : 11);
       var angle = player.look === 0 ? 180 - player.ang : player.ang;
@@ -154,7 +135,7 @@
         game: game, player: player, mobile: mobile, mobileName: mobileName || ("Móvil " + mobile),
         shot: shot, shotName: ["S1", "S2", "SS"][shot] || "S1",
         angle: angle, playerAngle: player.ang, origin: origin,
-        weight: weight, friction: 0,
+        projectileConfigs: projectileConfigs,
         windPower: state.windPower, windAngle: state.windAngle,
         isMyTurn: game.turn === game.my_player_number
       };
@@ -163,34 +144,46 @@
     function makeTrajectory(live, rawPower) {
       var power = parseInt((rawPower * 234) / 100, 10);
       var angle = live.angle * Math.PI / 180;
-      var vx = Math.cos(angle) * power;
-      var vy = -Math.sin(angle) * power;
-      var friction = live.friction;
-      var weight = live.weight;
-
-      if (live.windPower !== null && live.windPower !== 0) {
-        var b0 = Math.round(parseInt(Math.cos(live.windAngle * Math.PI / 180) * live.windPower * weight, 10)) / 100;
-        var b1 = Math.round(parseInt(Math.sin(live.windAngle * Math.PI / -180) * live.windPower * weight - friction, 10)) / 100;
-        friction = Math.round(friction - b0);
-        weight = Math.round(weight - b1);
-      }
-
-      var points = [];
-      var ground = live.game.ground;
-      for (var frame = 0; frame <= 2400; frame++) {
-        var t = frame / 485;
-        var point = {
-          x: Math.ceil(live.origin.x + vx * t + (friction * t * t) / 2),
-          y: Math.ceil(live.origin.y + vy * t + (weight * t * t) / 2)
-        };
-        points.push(point);
-        if (frame > 1 && ground && typeof ground.IsPixel === "function" &&
-            ground.IsPixel(Math.round(point.x), Math.round(point.y))) {
-          return { points: points, hit: point, power: power, weight: weight, friction: friction };
+      var configs = live.projectileConfigs.length ? live.projectileConfigs : [{ w: 398, f: 0, t: 0 }];
+      var ground = live.game.ground || (live.game.dragon2d && live.game.dragon2d.ground);
+      var projectiles = [];
+      var unsupported = {};
+      configs.forEach(function (config) {
+        (config.s || []).forEach(function (flag) { unsupported[flag] = true; });
+        var friction = Array.isArray(config.f) ?
+          config.f[live.angle > 90 && live.angle < 270 ? 0 : 1] : num(config.f, 0);
+        var weight = num(config.w, 398);
+        if (live.windPower !== null && live.windPower !== 0) {
+          var b0 = Math.round(parseInt(Math.cos(live.windAngle * Math.PI / 180) * live.windPower * weight, 10)) / 100;
+          var b1 = Math.round(parseInt(Math.sin(live.windAngle * Math.PI / -180) * live.windPower * weight - friction, 10)) / 100;
+          friction = Math.round(friction - b0);
+          weight = Math.round(weight - b1);
         }
-        if (ground && (point.x < 0 || point.x >= ground.w || point.y >= ground.h)) break;
-      }
-      return { points: points, hit: null, power: power, weight: weight, friction: friction };
+        if (config.i) {
+          var swap = friction; friction = weight; weight = swap;
+        }
+        var vx = Math.cos(angle) * power;
+        var vy = -Math.sin(angle) * power;
+        var points = [], hit = null;
+        for (var frame = 0; frame <= 2400; frame++) {
+          var t = frame / 485;
+          var point = {
+            x: Math.ceil(live.origin.x + vx * t + (friction * t * t) / 2),
+            y: Math.ceil(live.origin.y + vy * t + (weight * t * t) / 2)
+          };
+          points.push(point);
+          if (frame > 1 && ground && typeof ground.IsPixel === "function" &&
+              ground.IsPixel(Math.round(point.x), Math.round(point.y))) {
+            hit = point; break;
+          }
+          if (ground && (point.x < 0 || point.x >= ground.w || point.y >= ground.h)) break;
+        }
+        projectiles.push({
+          points: points, hit: hit, power: power, weight: weight, friction: friction,
+          delay: num(config.t, 0), config: config
+        });
+      });
+      return { projectiles: projectiles, unsupported: Object.keys(unsupported), count: configs.length };
     }
 
     function ensureWorldCanvas(game) {
@@ -269,37 +262,43 @@
       live.angle = live.player.look === 0 ? 180 - angleValue : angleValue;
       live.angle -= num(live.player.body, 0);
 
-      var trajectory = makeTrajectory(live, powerValue);
+      var trajectory = makeTrajectory(live, powerValue);\n      var primaryTrajectory = trajectory.projectiles[0];
       var ctx = ensureWorldCanvas(live.game);
       if (ctx) {
         ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
         state.canvas.style.display = state.visible ? "block" : "none";
-        if (state.visible && trajectory.points.length) {
+        if (state.visible && trajectory.projectiles.length) {
           ctx.save();
           ctx.lineWidth = 2.2;
-          ctx.strokeStyle = "#48d5ff";
           ctx.shadowColor = "#48d5ff";
           ctx.shadowBlur = 5;
-          ctx.beginPath();
-          trajectory.points.forEach(function (p, i) {
-            var screenPoint = toScreenPoint(p, live.game);
-            if (i === 0) ctx.moveTo(screenPoint.x, screenPoint.y);
-            else ctx.lineTo(screenPoint.x, screenPoint.y);
+          trajectory.projectiles.forEach(function (projectile, index) {
+            if (!projectile.points.length) return;
+            ctx.strokeStyle = index === 0 ? "#48d5ff" : "#8bd7ff";
+            ctx.globalAlpha = index === 0 ? 0.95 : 0.58;
+            ctx.beginPath();
+            projectile.points.forEach(function (p, i) {
+              var screenPoint = toScreenPoint(p, live.game);
+              if (i === 0) ctx.moveTo(screenPoint.x, screenPoint.y);
+              else ctx.lineTo(screenPoint.x, screenPoint.y);
+            });
+            ctx.stroke();
+            if (projectile.hit && index === 0) {
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = "#ffd166";
+              ctx.beginPath();
+              var hitPoint = toScreenPoint(projectile.hit, live.game);
+              ctx.arc(hitPoint.x, hitPoint.y, 5, 0, Math.PI * 2);
+              ctx.fill();
+            }
           });
-          ctx.stroke();
+          ctx.globalAlpha = 1;
           ctx.shadowBlur = 0;
           ctx.fillStyle = "#8dffb1";
           ctx.beginPath();
           var originPoint = toScreenPoint(live.origin, live.game);
           ctx.arc(originPoint.x, originPoint.y, 4, 0, Math.PI * 2);
           ctx.fill();
-          if (trajectory.hit) {
-            ctx.fillStyle = "#ffd166";
-            ctx.beginPath();
-            var hitPoint = toScreenPoint(trajectory.hit, live.game);
-            ctx.arc(hitPoint.x, hitPoint.y, 5, 0, Math.PI * 2);
-            ctx.fill();
-          }
           ctx.restore();
         }
       }
@@ -313,12 +312,13 @@
       el("plTurn").textContent = live.isMyTurn ? "Tu turno" : "Vista de práctica";
       el("plAngleText").textContent = Math.round(angleValue) + "°";
       el("plPowerText").textContent = powerValue;
-      el("physicsLabInfo").textContent =
-        "Potencia del motor: " + trajectory.power +
-        " · Peso: " + trajectory.weight +
-        " · Fricción: " + trajectory.friction +
-        (trajectory.hit ? " · Impacto estimado: " + Math.round(trajectory.hit.x) + ", " + Math.round(trajectory.hit.y) :
-          " · Sin colisión de terreno detectada");
+      var info = primaryTrajectory ?
+        "Proyectiles: " + trajectory.count + " · Peso: " + primaryTrajectory.weight +
+        " · Fricción: " + primaryTrajectory.friction +
+        (primaryTrajectory.hit ? " · Impacto estimado: " + Math.round(primaryTrajectory.hit.x) + ", " + Math.round(primaryTrajectory.hit.y) :
+          " · Sin colisión de terreno detectada") : "No hay configuración de disparo para este móvil.";
+      if (trajectory.unsupported.length) info += " · Efectos pendientes: " + trajectory.unsupported.join(", ");
+      el("physicsLabInfo").textContent = info;
       requestAnimationFrame(render);
     }
 
