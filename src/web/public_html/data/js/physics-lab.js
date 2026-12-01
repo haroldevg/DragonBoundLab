@@ -200,7 +200,12 @@
         projectiles.push(parent);
 
         (config.b || []).forEach(function (child) {
-          var apexFrame = Math.max(0, Math.ceil(-parent.vy / (parent.weight || 1)) * 488 / 2);\n          if (child.spawn === "apex" && parent.hit && apexFrame >= parent.points.length - 1) return;\n          var spawnFrame = child.spawn === "apex" ?\n            Math.max(0, Math.min(parent.points.length - 1, apexFrame)) :\n            Math.max(0, parent.points.length - 1);\n          var spawn = parent.points[spawnFrame] || parent.points[parent.points.length - 1] || live.origin;
+          var apexFrame = Math.max(0, Math.ceil(-parent.vy / (parent.weight || 1)) * 488 / 2);
+          if (child.spawn === "apex" && parent.hit && apexFrame >= parent.points.length - 1) return;
+          var spawnFrame = child.spawn === "apex" ?
+            Math.max(0, Math.min(parent.points.length - 1, apexFrame)) :
+            Math.max(0, parent.points.length - 1);
+          var spawn = parent.points[spawnFrame] || parent.points[parent.points.length - 1] || live.origin;
           var childAngle;
           var childPower;
           var directionIndex = live.angle > 90 && live.angle < 270 ? 0 : 1;
