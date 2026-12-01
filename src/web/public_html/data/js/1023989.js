@@ -38874,6 +38874,7 @@
       }, 100);
     };
     DangerBound.prototype.DrawWind = function (a, b) {
+      window.__dragonboundPhysicsWind = [a, b];
       var c = this,
         d = $("#wind_meter2"),
         e = d[0],
@@ -41302,6 +41303,7 @@
           a,
           e
         );
+        window.__dragonboundPhysicsGame = e.game;
       };
       k[SERVER_OPCODE.play] = function (a, b) {
         e.location == GUI_LOCATION_ROOM && SwitchToGameScreen(e);
@@ -53842,6 +53844,7 @@
     DangerBound2.prototype.UpdateWeatherGUI =
       DangerBound.prototype.UpdateWeatherGUI;
     DangerBound2.prototype.DrawWind = function (a, b) {
+      window.__dragonboundPhysicsWind = [a, b];
       this.dragon2d.SetWind(a, b);
     };
     DangerBound2.prototype.UpdatePlayer = DangerBound.prototype.UpdatePlayer;
