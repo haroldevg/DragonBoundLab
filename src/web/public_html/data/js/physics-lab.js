@@ -356,8 +356,9 @@
     el("plReset").addEventListener("click", function () {
       var live = readLiveState();
       if (!live) return;
-      el("plAngle").value = live.playerAngle;
-      /* Reset affects only the practice slider. */
+      state.practiceAngle = Math.round(live.playerAngle);
+      state.angleOverridden = false;
+      el("plAngle").value = state.practiceAngle;
     });
     el("plRefresh").addEventListener("click", function () {
       state.game = null;
