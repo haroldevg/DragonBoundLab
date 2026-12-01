@@ -77,7 +77,7 @@
           '<label>Potencia <span class="pl-value" id="plPowerText">234</span><input id="plPower" type="range" min="0" max="400" value="234" step="1"></label>' +
         '</div>' +
         '<div id="physicsLabActions"><button id="plReset" type="button">Restablecer ángulo</button><button id="plRefresh" type="button">Sincronizar</button><button id="plDisable" type="button">Desactivar</button></div>' +
-        '<label id="physicsLabVisibility"><input id="plVisible" type="checkbox" checked> Mostrar trayectoria sobre el mapa</label><label id="plFollowPower" style="display:flex;align-items:center;gap:7px;margin-top:7px;color:#c9d9e6"><input id="plFollowPower" type="checkbox" checked> Seguir potencia de carga del juego</label>' +
+        '<label id="physicsLabVisibility"><input id="plVisible" type="checkbox" checked> Mostrar trayectoria sobre el mapa</label><label id="physicsLabFollowPowerLabel" style="display:flex;align-items:center;gap:7px;margin-top:7px;color:#c9d9e6"><input id="plFollowPower" type="checkbox" checked> Seguir potencia de carga del juego</label>' +
         '<div id="physicsLabInfo">La trayectoria se actualiza al mover los controles.</div>' +
         '<div id="physicsLabNote">Práctica local: el trazo se dibuja sobre el mapa del juego. Se lee tu móvil, posición, orientación, disparo y ángulo actuales. Los cálculos usan la conversión de potencia (×234/100), el origen del proyectil, el viento y la fórmula Shoot (t/485, Math.ceil). El simulador no envía disparos ni consume turnos. El viento se sincroniza al recibir una actualización del juego.</div>' +
       '</section>';
@@ -251,7 +251,11 @@
       angleInput.min = num(live.player.minang, 0);
       angleInput.max = num(live.player.maxang, 180);
       var angleValue = Number(angleInput.value);
-      if (state.followPower && typeof live.game.curUIPower === "number" && isFinite(live.game.curUIPower)) {\n        state.practicePower = Math.max(0, Math.min(400, Math.round(live.game.curUIPower)));\n        powerInput.value = state.practicePower;\n      }\n      var powerValue = state.followPower ? state.practicePower : Number(powerInput.value);
+      if (state.followPower && typeof live.game.curUIPower === "number" && isFinite(live.game.curUIPower)) {
+        state.practicePower = Math.max(0, Math.min(400, Math.round(live.game.curUIPower)));
+        powerInput.value = state.practicePower;
+      }
+      var powerValue = state.followPower ? state.practicePower : Number(powerInput.value);
 
       // The practice angle changes only the local player's aiming state.
       if (!state.angleOverridden) {
