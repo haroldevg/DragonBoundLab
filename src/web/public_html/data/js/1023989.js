@@ -53844,6 +53844,7 @@
     DangerBound2.prototype.UpdateWeatherGUI =
       DangerBound.prototype.UpdateWeatherGUI;
     DangerBound2.prototype.DrawWind = function (a, b) {
+      window.__dragonboundPhysicsWind = [a, b];
       this.dragon2d.SetWind(a, b);
     };
     DangerBound2.prototype.UpdatePlayer = DangerBound.prototype.UpdatePlayer;
