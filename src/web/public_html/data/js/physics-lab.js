@@ -262,7 +262,8 @@
       live.angle = live.player.look === 0 ? 180 - angleValue : angleValue;
       live.angle -= num(live.player.body, 0);
 
-      var trajectory = makeTrajectory(live, powerValue);\n      var primaryTrajectory = trajectory.projectiles[0];
+      var trajectory = makeTrajectory(live, powerValue);
+      var primaryTrajectory = trajectory.projectiles[0];
       var ctx = ensureWorldCanvas(live.game);
       if (ctx) {
         ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
