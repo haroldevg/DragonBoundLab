@@ -30,7 +30,7 @@
     var gameUi = document.getElementById("gameui");
     if (!gameUi || document.getElementById("physicsLabToggle")) return;
 
-    var state = { open: false, active: false, visible: true, game: null, player: null,
+    var state = { open: false, active: false, visible: true, angleOverridden: false, practiceAngle: null, game: null, player: null,
       windPower: null, windAngle: null, frame: 0, canvas: null, ctx: null };
 
     var style = document.createElement("style");
@@ -86,7 +86,7 @@
     function el(id) { return document.getElementById(id); }
     function num(v, fallback) { return typeof v === "number" && isFinite(v) ? v : fallback; }
     function currentGame() {
-      try { return window.__dragonboundPhysicsGame || (window.DN && window.DN.game) || null; }
+      try { var game = window.__dragonboundPhysicsGame || (window.DN && window.DN.game) || null; return game && !game.destructed ? game : null; }
       catch (_) { return null; }
     }
 
@@ -254,10 +254,13 @@
       var powerValue = Number(powerInput.value);
 
       // The practice angle changes only the local player's aiming state.
-      if (document.activeElement !== angleInput) {
-        angleInput.value = Math.round(live.playerAngle);
-        angleValue = Number(angleInput.value);
+      if (!state.angleOverridden) {
+        state.practiceAngle = Math.round(live.playerAngle);
+        angleInput.value = state.practiceAngle;
+      } else {
+        angleInput.value = state.practiceAngle;
       }
+      angleValue = Number(angleInput.value);
 
       live.angle = live.player.look === 0 ? 180 - angleValue : angleValue;
       live.angle -= num(live.player.body, 0);
@@ -317,6 +320,7 @@
 
     function open() {
       state.open = true;
+      if (!state.active) state.angleOverridden = false;
       state.active = true;
       overlay.classList.add("open");
       requestAnimationFrame(render);
@@ -339,7 +343,8 @@
     el("physicsLabClose").addEventListener("click", close);
     overlay.addEventListener("click", function (event) { if (event.target === overlay) close(); });
     el("plAngle").addEventListener("input", function () {
-      /* Practice angle is local and never mutates the active player. */
+      state.practiceAngle = Number(this.value);
+      state.angleOverridden = true;
     });
     el("plPower").addEventListener("input", function () {
       el("plPowerText").textContent = this.value;
@@ -354,7 +359,9 @@
       state.game = null;
       var live = readLiveState();
       if (live) {
-        el("plAngle").value = live.playerAngle;
+        state.practiceAngle = Math.round(live.playerAngle);
+        state.angleOverridden = false;
+        el("plAngle").value = state.practiceAngle;
         el("plMobile").textContent = live.mobileName;
       }
     });
